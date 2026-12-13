@@ -1,0 +1,65 @@
+{
+  "name": "dsh-codex-effort-slider",
+  "version": "3.0.0",
+  "icon": "./icon.png",
+  "description": "Codex 对标版的推理等级滑条（DeepSeek Harness 插件）：实心填充 + 紫色条纹遮罩 + tint 弹簧 + 画布粒子",
+  "license": "MIT",
+  "author": "Zerin-emm (fork of Microqian2th/dsh-codex-effort-slider)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zerin-emm/dsh-codex-effort-slider.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Zerin-emm/dsh-codex-effort-slider/issues"
+  },
+  "homepage": "https://github.com/Zerin-emm/dsh-codex-effort-slider#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "reasoning-effort",
+    "slider",
+    "ui",
+    "codex"
+  ],
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "icon.png",
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "screenshots.json",
+    "locale/**/*.json",
+    "preview/screenshots/**/*",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "README.en.md",
+    "CONTRIBUTORS.md"
+  ],
+  "scripts": {
+    "test": "node test/client.test.mjs",
+    "preview": "node preview/make-preview.mjs",
+    "preview:css": "node preview/dump-css.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "sideEffects": false
+}

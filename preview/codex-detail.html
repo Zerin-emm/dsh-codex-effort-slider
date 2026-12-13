@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><title>detail</title><link rel="stylesheet" href="bundle.css">
+<style>body{margin:0;padding:24px;background:#0d0d12;color:#e9e9ef;font:13px system-ui,sans-serif}.w{width:900px}.cap{opacity:.6;font-size:12px;margin-bottom:8px}</style>
+</head><body>
+<div class="cap">Codex 对标 · Max 档（tint = 1）· 真实产物 CSS + 真实 canvas 粒子</div>
+<div class="ces-inline w" id="root" style="--cx-blue:#4d93f8"><div class="ces-track" id="track"><div class="ces-visuals" id="visuals"><div class="ces-fill"></div><div class="ces-energy" id="energy"></div><canvas class="ces-canvas" id="cv"></canvas></div><div class="ces-knob-motion" id="km"><div class="ces-knob"></div></div></div></div>
+<script>
+var L=["Minimal","Low","Medium","High","Max"];var R=14;var pct=1;
+var track=document.getElementById("track"),visuals=document.getElementById("visuals"),energy=document.getElementById("energy"),cv=document.getElementById("cv"),km=document.getElementById("km"),root=document.getElementById("root");
+energy.style.backgroundImage="linear-gradient(90deg,#4c1d95 0% 20%,#9333ea 43%,#4c1d95 65% 84%,#9333ea 100%)";
+function off(p){return "calc("+R+"px + "+p+" * (100% - "+(R*2)+"px))";}
+L.forEach(function(nm,i){var p=L.length<=1?1:i/(L.length-1);var t=document.createElement("span");t.className="ces-tick";t.style.left=off(p);t.setAttribute("data-on",p<=pct+1e-6?"1":"0");var g=document.createElement("span");g.className="ces-tick__glyph";g.textContent=nm.charAt(0);t.appendChild(g);track.insertBefore(t,km);});
+visuals.style.setProperty("--ces-fill-edge",off(pct));km.style.transform="translateX("+(pct*100)+"%)";root.style.setProperty("--cx-tint","1");
+function draw(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;var dpr=window.devicePixelRatio||1;
+if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+var ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);var t=performance.now()/1000;var cx=pct*cv.width,cy=cv.height/2;
+for(var i=0;i<22;i++){var seed=i*0.6180339887498949;var ang=t*(0.55+(i%5)*0.14)+seed*Math.PI*2;
+var rad=(5+(i%7)*2.1)*1.0;var x=cx+Math.cos(ang)*rad*2.4;var y=cy+Math.sin(ang)*rad*0.72;var a=0.25+0.5*((i%4)/3);
+ctx.fillStyle=i%4===0?"rgba(255,255,255,"+a+")":"rgba(255,214,255,"+a+")";ctx.beginPath();ctx.arc(x,y,(1.2+(i%3)*0.7)*dpr,0,Math.PI*2);ctx.fill();}requestAnimationFrame(draw);}
+draw();
+</script></body></html>

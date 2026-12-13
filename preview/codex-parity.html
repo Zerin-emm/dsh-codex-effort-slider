@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<title>Codex 对标 · 推理等级滑条</title>
+<link rel="stylesheet" href="bundle.css">
+<style>
+body{margin:0;padding:30px;background:#0d0d12;color:#e9e9ef;font:14px/1.6 system-ui,"Segoe UI",sans-serif}
+h1{font-size:21px;margin:0 0 6px}
+.sub{opacity:.6;margin-bottom:24px;font-size:13px}
+.row{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:26px}
+.cell{width:440px;background:#17171f;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:16px 18px}
+.cap{font-size:12px;opacity:.6;margin-bottom:4px}
+.val{font-size:14px;margin-bottom:10px}
+.note{font-size:12px;opacity:.45;margin-top:12px}
+</style></head><body>
+<h1>Codex 对标 · 推理等级滑条</h1>
+<div class="sub">真实产物 CSS（bundle.css） + 真实 tint 弹簧（stiffness 170 / damping 26） + 真实 canvas 粒子</div>
+<div class="row" id="row"></div>
+<div class="cell" style="max-width:440px"><div class="cap">交互：拖动下面这根</div><input id="drag" type="range" min="0" max="100" value="100" style="width:100%"><div class="note">拖动看紫色条纹随 tint 弹簧淡入、填充反向变淡。</div></div>
+<script>
+var LEVELS=["Minimal","Low","Medium","High","Max"];var RADIUS=14;var states=[];
+function pctOf(i){return LEVELS.length<=1?1:i/(LEVELS.length-1);}
+function knobOffset(p){return "calc("+RADIUS+"px + "+p+" * (100% - "+(RADIUS*2)+"px))";}
+function ramp(p){return Math.max(0,Math.min(1,(p-1/3)/(1-1/3)));}
+function build(cell,pct,label){
+var root=document.createElement("div");root.className="ces-inline";root.style.setProperty("--cx-blue","#4d93f8");
+var track=document.createElement("div");track.className="ces-track";track.setAttribute("role","slider");
+var visuals=document.createElement("div");visuals.className="ces-visuals";
+var fill=document.createElement("div");fill.className="ces-fill";
+var energy=document.createElement("div");energy.className="ces-energy";
+energy.style.backgroundImage="linear-gradient(90deg,#4c1d95 0% 20%,#9333ea 43%,#4c1d95 65% 84%,#9333ea 100%)";
+var canvas=document.createElement("canvas");canvas.className="ces-canvas";
+visuals.appendChild(fill);visuals.appendChild(energy);visuals.appendChild(canvas);track.appendChild(visuals);
+var ticks=[];
+LEVELS.forEach(function(nm,i){var p=pctOf(i);var t=document.createElement("span");t.className="ces-tick";t.style.left=knobOffset(p);t.setAttribute("data-on",p<=pct+1e-6?"1":"0");var g=document.createElement("span");g.className="ces-tick__glyph";g.textContent=nm.charAt(0);t.appendChild(g);track.appendChild(t);ticks.push(t);});
+var km=document.createElement("div");km.className="ces-knob-motion";var knob=document.createElement("div");knob.className="ces-knob";km.appendChild(knob);track.appendChild(km);
+root.appendChild(track);
+var cap=document.createElement("div");cap.className="cap";cap.textContent=label;
+var val=document.createElement("div");val.className="val";val.textContent=LEVELS[Math.round(pct*(LEVELS.length-1))];
+cell.appendChild(cap);cell.appendChild(val);cell.appendChild(root);
+visuals.style.setProperty("--ces-fill-edge",knobOffset(pct));km.style.transform="translateX("+(pct*100)+"%)";
+var st={root:root,canvas:canvas,visuals:visuals,km:km,ticks:ticks,pct:pct,target:ramp(pct),tint:ramp(pct),vel:0};states.push(st);return st;}
+function drawCanvas(st){var c=st.canvas;var w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;var dpr=window.devicePixelRatio||1;
+if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+var ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);if(st.tint<=0.02)return;
+var t=performance.now()/1000;var cx=st.pct*c.width;var cy=c.height/2;
+for(var i=0;i<22;i++){var seed=i*0.6180339887498949;var ang=t*(0.55+(i%5)*0.14)+seed*Math.PI*2;
+var rad=(5+(i%7)*2.1)*(0.55+0.45*st.tint);var x=cx+Math.cos(ang)*rad*2.4;var y=cy+Math.sin(ang)*rad*0.72;
+var a=st.tint*(0.18+0.42*((i%4)/3));if(a<=0.01)continue;
+ctx.fillStyle=i%4===0?"rgba(255,255,255,"+a.toFixed(3)+")":"rgba(192,132,252,"+a.toFixed(3)+")";
+ctx.beginPath();ctx.arc(x,y,(0.9+(i%3)*0.55)*dpr,0,Math.PI*2);ctx.fill();}}
+var K=170,C=26,M=1;
+function frame(){var now=performance.now();var dt=Math.min(0.05,(now-last)/1000);last=now;
+for(var i=0;i<states.length;i++){var st=states[i];
+var acc=(-K*(st.tint-st.target)-C*st.vel)/M;st.vel+=acc*dt;st.tint+=st.vel*dt;
+if(Math.abs(st.tint-st.target)<0.001&&Math.abs(st.vel)<0.01){st.tint=st.target;st.vel=0;}
+st.root.style.setProperty("--cx-tint",st.tint.toFixed(4));drawCanvas(st);}
+requestAnimationFrame(frame);}
+var last=performance.now();
+var row=document.getElementById("row");
+[[0.0,"Low — tint 0（纯蓝实心）"],[0.5,"Medium — tint 0.25（条纹刚开始渗入）"],[1.0,"Max — tint 1（Codex 紫纹全开）"]].forEach(function(spec){
+var cell=document.createElement("div");cell.className="cell";row.appendChild(cell);build(cell,spec[0],spec[1]);});
+var live=document.createElement("div");live.className="cell";row.appendChild(live);
+var liveState=build(live,1,"交互档位");
+document.getElementById("drag").addEventListener("input",function(e){
+var p=Number(e.target.value)/100;liveState.pct=p;liveState.target=ramp(p);
+liveState.visuals.style.setProperty("--ces-fill-edge",knobOffset(p));
+liveState.km.style.transform="translateX("+(p*100)+"%)";
+liveState.ticks.forEach(function(tk,i){tk.setAttribute("data-on",pctOf(i)<=p+1e-6?"1":"0");});
+var v=live.querySelector(".val");v.textContent=LEVELS[Math.round(p*(LEVELS.length-1))];});
+requestAnimationFrame(frame);
+</script></body></html>

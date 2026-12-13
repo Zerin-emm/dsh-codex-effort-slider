@@ -1,0 +1,7 @@
+DSH 推理等级滑条 · Codex 对标版
+
+本项目派生自 Microqian2th/dsh-codex-effort-slider（MIT License）。
+保留部分：DSH 接入层（官方模型菜单锚点、档位目录读取、提交/回滚协议、诊断与右键设置面板）。
+重写部分：渲染层与物理层 —— 按 Codex 桌面端 power slider 的逆向结论重做
+（实心填充 + 紫色条纹遮罩 + tint 双重驱动 + tint 弹簧 + 画布粒子 + 字形刻度）。
+原项目作者与贡献者见 CONTRIBUTORS.md 与其仓库。
